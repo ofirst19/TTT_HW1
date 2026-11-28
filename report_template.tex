@@ -86,9 +86,10 @@ area does not affect the shortest valid path.
   {For a translating robot, collision-free configurations must be determined by
    expanding each obstacle using the reflected robot, rather than the original
    robot.}
-  {The planner is correct whenever the straight segment from start to goal does
-   not pass through the interior of any true or incorrectly computed
-   C-obstacle.}
+  {The planner is correct if, for every obstacle O, the straight segment from
+   start to goal avoids both the interior of the true C-obstacle $O \oplus
+   (-R)$ and the interior of the region $O \oplus R$ computed by P1, where R
+   is the robot with its reference point at the origin.}
 
 \subsection*{P2}
 \correctblock
@@ -102,20 +103,20 @@ area does not affect the shortest valid path.
    COUNTEREXAMPLE (suboptimal).}
   {A visibility graph must allow a segment along a C-obstacle boundary whenever
    the segment avoids the interior of every C-obstacle.}
-  {The planner is correct when the straight path from start to goal has strictly
-   positive clearance from every C-obstacle.}
+  {The planner is correct when straight path is collision-free and does not
+   contain any segment that lies entirely along an obstacle boundary.}
 
 \subsection*{P4}
 \flawedblock{P4}
   {Flawed. Counterexample \code{counterexamples/P4.json},
    size 2 (obstacles); \code{check\_ce.py}:
    COUNTEREXAMPLE (suboptimal).}
-  {A placement is forbidden exactly when it lies in the interior of at least one
-   individual C-obstacle, so a shared boundary is traversable wherever it lies
-   in no such interior.}
-  {P4 is correct if the closed C-obstacles are pairwise disjoint, or if the
-   straight start-to-goal segment has positive clearance from every closed
-   C-obstacle.}
+  {A placement is forbidden when it lies in the interior of at least one
+   individual C-obstacle, so a shared boundary is traversable wherever it
+   lies in no such interior.}
+  {The planner is correct if the closed C-obstacles are pairwise disjoint, or
+   if the straight start-to-goal segment has positive clearance from every
+   closed C-obstacle.}
 
 \subsection*{P5}
 \flawedblock{P5}
@@ -124,9 +125,9 @@ area does not affect the shortest valid path.
    COUNTEREXAMPLE (missed\_path).}
   {A visibility graph must include a direct edge between start and goal whenever
    the straight path is collision-free.}
-  {P5 is correct if the open start-to-goal segment meets a C-obstacle interior,
-   or if the segment is collision-free and contains a C-obstacle vertex strictly
-   between its endpoints.}
+  {The planner is correct if the open start-to-goal segment meets a C-obstacle
+   interior, or if the segment is collision-free and contains a C-obstacle
+   vertex strictly between its endpoints.}
 
 \subsection*{P6}
 \correctblock
@@ -151,8 +152,9 @@ area does not affect the shortest valid path.
    COUNTEREXAMPLE (missed\_path).}
   {A placement is forbidden exactly when it lies in the interior of at least one
    original C-obstacle, and combining obstacles must preserve this set.}
-  {P8 is correct whenever the interiors of the original C-obstacles are pairwise
-   disjoint, because every overlap group then contains just one obstacle.}
+  {The planner is correct when the shortest valid path does not intersect any
+   additional area created by merging overlapping C-obstacles into their
+   convex hull.}
 
 %==============================================================================
 % Part C: the dry question T1, in at most half a page, written without relying on the
