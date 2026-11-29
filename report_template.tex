@@ -11,16 +11,24 @@
 % see README.md); repeat them here so that the report reads on its own, and keep the
 % two copies identical. The proof T1 is graded from this report.
 %
-% Figures come from draw.py. In the folder of this file run, for each flawed planner,
-%   python draw.py --ids ID1 ID2 counterexamples/P<k>.json --planner P<k> --out figs/P<k>.pdf
-% or draw all of them at once with
-%   python HW1.py --ids ID1 ID2 --figs figs
+% Regenerate the official figures with an ASCII legend and tick labels:
+%   python -c "import draw, HW1; draw.COBSTACLE_LABEL='C-obstacle'; draw.matplotlib.rcParams['axes.unicode_minus']=False; raise SystemExit(HW1.main())" --ids ID1 ID2 --figs figs
 % \cefig{P<k>} includes figs/P<k>.pdf (or figs/P<k>.png) when it exists, and otherwise
 % prints a box with the command that makes it.
 \documentclass[11pt]{article}
 \usepackage[a4paper, margin=2cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{iftex}
+% Keep words such as "file" as separate ASCII letters in copied PDF text.
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+  \usepackage[protrusion=false,expansion=false]{microtype}
+  \DisableLigatures{encoding=T1,family=*}
+\else
+  \usepackage{fontspec}
+  \setmainfont[BoldFont=lmroman10-bold.otf,Ligatures={NoCommon,TeXReset}]{lmroman10-regular.otf}
+\fi
 \usepackage{amsmath, amssymb}
 \usepackage{graphicx}
 \usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue]{hyperref}
@@ -48,15 +56,19 @@
 
 \begin{center}
 {\large\bfseries HW1 report: Translational Motion Planning}\\[0.5ex]
-Student IDs: 000000000, 000000000\qquad
-Robot: $(0, 0)$, $(\ldots)$, $(\ldots)$ % python gen_hw1.py --ids ID1 ID2 --robot
+Student IDs: 318906989, 323951285\qquad
+Robot: (0, 0), (0, 0.6), (-0.7, 0) % python gen_hw1.py --ids ID1 ID2 --robot
 \end{center}
 
 \noindent\fbox{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule}
 \textbf{AI use} (at most five lines).
-(i)~Tools: \ldots\
-(ii)~Items we used them on: \ldots\
-(iii)~One thing a tool got wrong that we caught: \ldots{} (or ``none found'').
+(i)~Tools: ChatGPT.
+(ii)~Items we used them on: Understanding and analyzing the different motion planners.
+(iii)~One thing a tool got wrong that we caught: While checking our guarantee for P8,
+ChatGPT incorrectly claimed that overlapping C-obstacles
+necessarily prevent optimality. We identified that an
+optimal path may still exist if the additionally blocked
+area does not affect the shortest valid path.
 \end{minipage}}
 
 \medskip
@@ -76,59 +88,81 @@ Robot: $(0, 0)$, $(\ldots)$, $(\ldots)$ % python gen_hw1.py --ids ID1 ID2 --robo
 
 \subsection*{P1}
 \flawedblock{P1}
-  {Flawed. Counterexample \code{counterexamples/P1.json}, size \ldots{} (obstacles); \code{check\_ce.py}: COUNTEREXAMPLE (\ldots).}
-  {One sentence.}
-  {One sentence.}
-\correctblock{One sentence.}
+  {Flawed. Counterexample \code{counterexamples/P1.json},
+   size 1 (obstacle); \code{check\_ce.py}:
+   COUNTEREXAMPLE (invalid\_path).}
+  {For a translating robot, collision-free configurations must be determined by
+   expanding each obstacle using the reflected robot, rather than the original
+   robot.}
+  {For each obstacle, the straight segment from start to goal avoids the
+   interior of its Minkowski sum with the original robot and the interior of
+   its Minkowski sum with the robot reflected about the origin, with the
+   reference point at the origin in both cases.}
 
 \subsection*{P2}
-\flawedblock{P2}
-  {Flawed. Counterexample \code{counterexamples/P2.json}, size \ldots{} (obstacles); \code{check\_ce.py}: COUNTEREXAMPLE (\ldots).}
-  {One sentence.}
-  {One sentence.}
-\correctblock{One sentence.}
+\correctblock
+  {The planner correctly computes C-obstacles, constructs the visibility graph,
+   and finds a shortest path using Dijkstra\textquotesingle{}s algorithm.}
 
 \subsection*{P3}
 \flawedblock{P3}
-  {Flawed. Counterexample \code{counterexamples/P3.json}, size \ldots{} (obstacles); \code{check\_ce.py}: COUNTEREXAMPLE (\ldots).}
-  {One sentence.}
-  {One sentence.}
-\correctblock{One sentence.}
+  {Flawed. Counterexample \code{counterexamples/P3.json},
+   size 1 (obstacle); \code{check\_ce.py}:
+   COUNTEREXAMPLE (suboptimal).}
+  {A visibility graph must allow a segment along a C-obstacle boundary whenever
+   the segment avoids the interior of every C-obstacle.}
+  {The straight segment from start to goal is collision-free and shares no
+   positive-length segment with the boundary of any C-obstacle.}
 
 \subsection*{P4}
 \flawedblock{P4}
-  {Flawed. Counterexample \code{counterexamples/P4.json}, size \ldots{} (obstacles); \code{check\_ce.py}: COUNTEREXAMPLE (\ldots).}
-  {One sentence.}
-  {One sentence.}
-\correctblock{One sentence.}
+  {Flawed. Counterexample \code{counterexamples/P4.json},
+   size 2 (obstacles); \code{check\_ce.py}:
+   COUNTEREXAMPLE (suboptimal).}
+  {A placement is forbidden when it lies in the interior of at least one
+   individual C-obstacle, so a shared boundary is traversable wherever it
+   lies in no such interior.}
+  {The planner is correct if the closed C-obstacles are pairwise disjoint or
+   if the entire straight segment from start to goal stays outside the
+   interior of their union.}
 
 \subsection*{P5}
 \flawedblock{P5}
-  {Flawed. Counterexample \code{counterexamples/P5.json}, size \ldots{} (obstacles); \code{check\_ce.py}: COUNTEREXAMPLE (\ldots).}
-  {One sentence.}
-  {One sentence.}
-\correctblock{One sentence.}
+  {Flawed. Counterexample \code{counterexamples/P5.json},
+   size 0 (obstacles); \code{check\_ce.py}:
+   COUNTEREXAMPLE (missed\_path).}
+  {A visibility graph must include a direct edge between start and goal whenever
+   the straight path is collision-free.}
+  {The planner is correct if the open start-to-goal segment meets a C-obstacle
+   interior, or if the segment is collision-free and contains a C-obstacle
+   vertex strictly between its endpoints.}
 
 \subsection*{P6}
-\flawedblock{P6}
-  {Flawed. Counterexample \code{counterexamples/P6.json}, size \ldots{} (obstacles); \code{check\_ce.py}: COUNTEREXAMPLE (\ldots).}
-  {One sentence.}
-  {One sentence.}
-\correctblock{One sentence.}
+\correctblock
+  {The planner correctly computes C-obstacles, constructs the visibility graph
+   with valid edges, and finds a shortest path using Dijkstra\textquotesingle{}s algorithm with a
+   priority queue.}
 
 \subsection*{P7}
 \flawedblock{P7}
-  {Flawed. Counterexample \code{counterexamples/P7.json}, size \ldots{} (obstacles); \code{check\_ce.py}: COUNTEREXAMPLE (\ldots).}
-  {One sentence.}
-  {One sentence.}
-\correctblock{One sentence.}
+  {Flawed. Counterexample \code{counterexamples/P7.json},
+   size 1 (obstacle); \code{check\_ce.py}:
+   COUNTEREXAMPLE (invalid\_path).}
+  {A visibility graph must reject segments that pass through the interior of a
+   C-obstacle, even when they intersect its boundary only at vertices.}
+  {The planner is correct if the start or goal lies strictly inside a
+   C-obstacle, or if the straight segment joining them avoids the interior
+   of every C-obstacle.}
 
 \subsection*{P8}
 \flawedblock{P8}
-  {Flawed. Counterexample \code{counterexamples/P8.json}, size \ldots{} (obstacles); \code{check\_ce.py}: COUNTEREXAMPLE (\ldots).}
-  {One sentence.}
-  {One sentence.}
-\correctblock{One sentence.}
+  {Flawed. Counterexample \code{counterexamples/P8.json},
+   size 2 (obstacles); \code{check\_ce.py}:
+   COUNTEREXAMPLE (missed\_path).}
+  {A placement is forbidden exactly when it lies in the interior of at least one
+   original C-obstacle, and combining obstacles must preserve this set.}
+  {At least one shortest valid path avoids the interior of the convex hull of
+   each group of C-obstacles connected by a chain of overlapping interiors.}
 
 %==============================================================================
 % Part C: the dry question T1, in at most half a page, written without relying on the
@@ -138,15 +172,20 @@ Robot: $(0, 0)$, $(\ldots)$, $(\ldots)$ % python gen_hw1.py --ids ID1 ID2 --robo
 % If you skip T1, write T1.planner: - in answers.txt (T1 then earns 0) and delete this
 % section's text.
 %==============================================================================
+\clearpage
 \section*{Part C: a dry question}
-
 \subsection*{T1: nothing smaller works}
-\textbf{Planner.} P\ldots{} (as T1.planner in answers.txt): a planner we judged flawed whose
-counterexample file has two or more obstacles.
 
-\textbf{Proof.} The step where the planner departs from the referee is \ldots; its other stages
-agree with the referee, because \ldots{} On every instance with fewer obstacles than our
-counterexample this step changes nothing, because \ldots{} Hence no counterexample to this planner
-has fewer obstacles than ours, and our file, with \ldots{} obstacles, attains this bound.
+\textbf{Planner.} P8 (as T1.planner in answers.txt).
 
+\textbf{Proof.}
+We prove that no counterexample to P8 exists with fewer than two obstacles.
+
+P8 correctly computes each C-obstacle as the Minkowski sum of the obstacle and the reflected robot. It then constructs a visibility graph using the obstacle vertices, start, and goal, checks collision-free edges, and applies Dijkstra\textquotesingle{}s algorithm to find the shortest path. By the visibility graph theorem, these steps produce an optimal path when the obstacle geometry is preserved.
+
+The planner\textquotesingle{}s only flaw is in \texttt{solid\_blocks}, which replaces overlapping C-obstacles with the convex hull of their union, potentially blocking additional free space. When this modification does not occur, the planner follows the correct shortest-path algorithm.
+
+With zero obstacles, no merging occurs, and the straight path is optimal. With one obstacle, \texttt{solid\_blocks} returns the original C-obstacle unchanged. Therefore, the flaw cannot affect either case, and P8 is correct.
+
+Since our counterexample contains two obstacles and demonstrates incorrect behavior, while every smaller instance is handled correctly, two obstacles are necessary and sufficient. Hence, our counterexample is minimal.
 \end{document}
