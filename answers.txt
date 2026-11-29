@@ -30,13 +30,13 @@ P2.guarantee: -
 P3.principle: A visibility graph must allow a segment along a C-obstacle boundary whenever the segment avoids the interior of every C-obstacle.
 P3.guarantee: The straight segment from start to goal is collision-free and shares no positive-length segment with the boundary of any C-obstacle.
 P4.principle: A placement is forbidden when it lies in the interior of at least one individual C-obstacle, so a shared boundary is traversable wherever it lies in no such interior.
-P4.guarantee: The planner is correct if the closed C-obstacles are pairwise disjoint, or if the straight start-to-goal segment has positive clearance from every closed C-obstacle.
+P4.guarantee: The planner is correct if the closed C-obstacles are pairwise disjoint or if the entire straight segment from start to goal stays outside the interior of their union.
 P5.principle: A visibility graph must include a direct edge between start and goal whenever the straight path is collision-free.
 P5.guarantee: The planner is correct if the open start-to-goal segment meets a C-obstacle interior, or if the segment is collision-free and contains a C-obstacle vertex strictly between its endpoints.
 P6.principle: -
 P6.guarantee: -
 P7.principle: A visibility graph must reject segments that pass through the interior of a C-obstacle, even when they intersect its boundary only at vertices.
-P7.guarantee: The planner is correct when the straight segment from start to goal has strictly positive clearance from every C-obstacle.
+P7.guarantee: The planner is correct if the start or goal lies strictly inside a C-obstacle, or if the straight segment joining them avoids the interior of every C-obstacle.
 P8.principle: A placement is forbidden exactly when it lies in the interior of at least one original C-obstacle, and combining obstacles must preserve this set.
 P8.guarantee: At least one shortest valid path avoids the interior of the convex hull of each group of C-obstacles connected by a chain of overlapping interiors.
 

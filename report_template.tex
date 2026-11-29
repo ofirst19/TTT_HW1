@@ -122,9 +122,9 @@ area does not affect the shortest valid path.
   {A placement is forbidden when it lies in the interior of at least one
    individual C-obstacle, so a shared boundary is traversable wherever it
    lies in no such interior.}
-  {The planner is correct if the closed C-obstacles are pairwise disjoint, or
-   if the straight start-to-goal segment has positive clearance from every
-   closed C-obstacle.}
+  {The planner is correct if the closed C-obstacles are pairwise disjoint or
+   if the entire straight segment from start to goal stays outside the
+   interior of their union.}
 
 \subsection*{P5}
 \flawedblock{P5}
@@ -150,8 +150,9 @@ area does not affect the shortest valid path.
    COUNTEREXAMPLE (invalid\_path).}
   {A visibility graph must reject segments that pass through the interior of a
    C-obstacle, even when they intersect its boundary only at vertices.}
-  {The planner is correct when the straight segment from start to goal has
-   strictly positive clearance from every C-obstacle.}
+  {The planner is correct if the start or goal lies strictly inside a
+   C-obstacle, or if the straight segment joining them avoids the interior
+   of every C-obstacle.}
 
 \subsection*{P8}
 \flawedblock{P8}
